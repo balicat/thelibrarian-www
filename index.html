@@ -149,10 +149,15 @@
   .xl button { font: inherit; font-size: 14px; padding: 2px 10px; cursor: pointer; }
   details.excel a.xl-file { font-weight: 600; }
   .xl .xl-scroll { overflow-x: auto; }
-  .xl table { border-collapse: collapse; font-size: 14px; margin-top: 4px; }
-  .xl td { padding: 2px 10px 2px 0; border-bottom: 1px solid var(--line, #ddd); vertical-align: top; white-space: nowrap; }
-  .xl td.f { font-family: ui-monospace, Consolas, monospace; font-size: 13px; white-space: normal; word-break: break-all; }
-  .xl td.n { text-align: right; }
+  /* Three columns: what the row is, its formula, the value. The label wraps and takes about a third; the value keeps
+     its own width; the formula gets the rest. Until 19 Dec 2026 the label did not wrap: one long label ("Latest value
+     (current_value); ES.Seasonal reads the latest value, so after the next one this tab moves with it") took the whole
+     row and the formula beside it ran down the page three characters to a line (the owner's screenshot). */
+  .xl table { border-collapse: collapse; font-size: 14px; margin-top: 4px; width: 100%; }
+  .xl td { padding: 2px 10px 2px 0; border-bottom: 1px solid var(--line, #ddd); vertical-align: top; }
+  .xl td:first-child { width: 34%; }
+  .xl td.f { font-family: ui-monospace, Consolas, monospace; font-size: 13px; word-break: break-all; min-width: 22em; }
+  .xl td.n { text-align: right; white-space: nowrap; width: 1%; padding-right: 0; }
   .foot { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink3); font-family: var(--mono); }
   .working { color: var(--ink2); font-style: italic; }
   .working::after { content: "…"; animation: dots 1.4s steps(4, end) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; width: 0; }
@@ -199,7 +204,7 @@
     button.ask { padding: 11px 0; } .a { font-size: 18.5px; }
     /* The Excel tables on a phone: the label was nowrap at 335 px in a 279 px box, so the formula got 46 px and
        the value was off screen (the reviewer, 19 Nov 2026). Labels wrap, the formula keeps a readable width. */
-    .xl td { white-space: normal; } .xl td.f { min-width: 11em; } .xl td.n { white-space: nowrap; }
+    .xl td.f { min-width: 11em; }
   }
 </style>
 </head>
