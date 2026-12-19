@@ -504,7 +504,10 @@
       p.appendChild(el("span", "num", "step " + (c && c.length > 1 ? c[0] + "-" + c[c.length - 1] : l.step)));
       p.appendChild(document.createTextNode(l.why));
       w.appendChild(p);
-      var args = JSON.stringify(l.args).slice(1, -1).replace(/,"/g, ', "').replace(/"([a-z_]+)":/g, "$1=");
+      // name=value for the call's own arguments only; a value that is itself an object stays JSON, whole
+      var args = Object.keys(l.args).map(function (k) {
+        return k + "=" + JSON.stringify(l.args[k]).replace(/,"/g, ', "').replace(/":/g, '": ');
+      }).join(", ");
       w.appendChild(el("pre", "dd-call", l.tool + "(" + args + ")"));
       box.appendChild(w);
     });
