@@ -1,9 +1,10 @@
 # The Librarian
 
 > Answers oil and gas market questions in plain English from EnergyScope data (EIA, futures curves, CFTC and ICE
-> positioning, gas storage, tanker transits, rig counts). The model chooses tools and writes the sentences; code
-> computes every number, and every answer is recomputed from the data before it is returned. A personal lab with
-> no customers. No news, no route freight rates, no physical differentials, no forecasts.
+> positioning, gas storage, tanker transits, rig counts, US nuclear outages, the Dallas Fed Energy Survey). The
+> model chooses tools and writes the sentences; code computes every number, and every answer is recomputed from
+> the data before it is returned. A personal lab with no customers. No news, no route freight rates, no physical
+> differentials, and it makes no forecasts of its own.
 
 ## Where to take numbers from
 
