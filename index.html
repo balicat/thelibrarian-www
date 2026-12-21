@@ -294,7 +294,8 @@
   var NEEDS = { get_latest: ["series_ids"], get_change: ["series_id", "lookback_days"], get_spread: ["series_a", "series_b"],
     get_curve: ["market"], get_futures_crack: ["kind"], get_crack_spread: ["kind"], get_seasonal: ["series_id", "years"],
     get_percentile: ["series_id", "years"], get_positioning: ["market"], get_watch: ["window"], get_crack_scenario: ["kind"],
-    get_surprises: ["window"], get_evidence: ["thesis"], get_arbitrage: ["route"], get_record: ["signal"], get_balance: ["product"] };
+    get_surprises: ["window"], get_evidence: ["thesis"], get_arbitrage: ["route"], get_record: ["signal"], get_balance: ["product"],
+    get_shale_survey: ["view"] };
   // The record's conditions in plain words (the service's es_agent/record.py); the page never shows a rule's name.
   var RECORD_OF = { distillate_undersupplied: "US distillate stocks were this low for the season",
     gasoline_undersupplied: "US gasoline stocks were this low for the season",
@@ -328,6 +329,9 @@
       case "get_arbitrage": add("Assessed the route " + String(a.route).replace(/_/g, " ")); break;
       case "get_record": add("Looked up what followed the earlier times " + (RECORD_OF[a.signal] || "the condition held")); break;
       case "get_balance": add("Worked out where the barrels went: the " + a.product + " balance against the usual for these weeks"); break;
+      case "get_shale_survey": add(a.view === "forecast"
+        ? "Set oil firms' year-end WTI forecast beside the futures contract for that year-end"
+        : "Set WTI futures beside what oil firms say they need to drill a new well"); break;
       default: add(t.tool);
     }
     return li;
