@@ -660,7 +660,11 @@
       card.appendChild(el("div", "whatif", "What-if: scenario numbers are not market observations"));
     }
     if (a.degraded) {
-      card.appendChild(el("div", "whatif", "No summary: none that was written passed every check. The numbers are shown without one."));
+      // Two endings leave an answer without a summary, and the service says which with one of two fixed phrases
+      // (serve.py public_reason). Until 22 Dec 2026 both were shown as the first.
+      card.appendChild(el("div", "whatif", a.degraded_reason === "The question needed more steps than one answer is allowed."
+        ? "No summary: the question needed more steps than one answer is allowed. The numbers found so far are shown without one."
+        : "No summary: none that was written passed every check. The numbers are shown without one."));
     }
     card.appendChild(el("div", "a", a.summary));
     if (n) {
