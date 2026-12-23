@@ -48,6 +48,9 @@ curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -q "THE 
 # The questions to try, in groups (23 Dec 2026). Every button inside #examples asks its own text when clicked, so
 # the block may hold nothing but questions: the first group open and the others shut, every group with something
 # in it, every question short enough for the box, no id twice, and the one button that is not a question outside.
+# The counts beside a group's title are counted again here; a row's label is the one of its class; no question is
+# both a button and a row that cannot be asked; a click still asks. (The words are read from the page as text: a
+# browser test, not this, shows that a click works.)
 python3 - <<'PY' || fail=1
 import html, re, sys
 page = open("index.html", encoding="utf-8").read()
@@ -77,8 +80,40 @@ for gid, _, inner in groups:
         bad.append(f"the group {gid} is empty")
     if inner.count('<li>') != len(re.findall(r'<li><span class="st (?:towards|data)">(?:Working on|Needs data)</span><span class="lt"><span class="lq">[^<]+</span>', inner)):
         bad.append(f"a row of the group {gid} is not a label and a question")
+TAG = {"towards": "Working on", "data": "Needs data"}
+asked, rows_seen = set(), set()
+for gid, _, inner in groups:
+    qs = [html.unescape(q) for q in re.findall(r'<button type="button">(.*?)</button>', inner, re.S)]
+    rows = [(c, label, html.unescape(q)) for c, label, q in re.findall(
+        r'<li><span class="st (\w+)">([^<]*)</span><span class="lt"><span class="lq">([^<]+)</span>', inner)]
+    for c, label, q in rows:
+        if TAG.get(c) != label:
+            bad.append(f"in the group {gid} a row is marked {label!r} and drawn as {c!r}: {q[:50]!r}")
+    n = {c: sum(r[0] == c for r in rows) for c in TAG}
+    holds = " &middot; ".join(([f"{len(qs)} to ask"] if qs else []) + ([f"{n['towards']} working on"] if n["towards"] else [])
+                              + ([f"{n['data']} needs data"] if n["data"] else []))
+    says = re.findall(r'<span class="gc">(.*?)</span>', inner)
+    if says != [holds]:
+        bad.append(f"the counts beside the title of the group {gid} say {says}, and the group holds {holds!r}")
+    texts = qs + [q for _, _, q in rows]
+    if len(set(texts)) != len(texts):
+        bad.append(f"a question stands twice in the group {gid}")
+    asked.update(qs)
+    rows_seen.update(q for _, _, q in rows)
+if asked & rows_seen:
+    bad.append(f"a question is both a button and a row that cannot be asked: {sorted(asked & rows_seen)[:3]}")
 if page.count('id="gall"') != 1 or 'id="gall"' in block:
     bad.append("the button that opens all groups must stand once, outside the questions")
+if not re.search(r'<button\b[^>]*\bid="gall"[^>]*\shidden>', page) or not re.search(r"(?m)^\s*all\.hidden = false;", page):
+    bad.append("the button that opens all groups must be hidden until the script shows it")
+click = re.search(r'document\.querySelectorAll\("#examples button"\), function \(b\) \{(.*?)\n  \}\);', page, re.S)
+click = re.sub(r"(?m)^\s*//.*$", "", click[1]) if click else ""
+if 'addEventListener("click"' not in click or not re.search(r"(?m)^\s*ask\(b\.textContent,", click):
+    bad.append("a click on a question no longer asks it")
+if "window.scrollTo(0, 0);" not in click:
+    bad.append("a click on a question no longer brings the box and the answer back into view")
+if "are kept on the server" not in page:
+    bad.append("the page no longer says that questions are kept")
 if 'document.querySelectorAll("#examples button")' not in page:
     bad.append("the script no longer asks from the buttons of the block")
 if page.index('id="thread"') > page.index('<div id="examples">'):
