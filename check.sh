@@ -155,6 +155,10 @@ if relative:
     bad.append(f"addresses that are not absolute, and would point elsewhere at /{name} and at /{name}/: {relative}")
 if 'href="/"' not in page:
     bad.append("no link back to the main page")
+# an address to write to is shown as it is: what a reader copies is the text, not the link behind it
+for address, shown in re.findall(r'<a\b[^>]*\bhref="mailto:([^"]*)"[^>]*>(.*?)</a>', page, re.S):
+    if shown.strip() != address:
+        bad.append(f"a link to write to {address} shows {shown.strip()!r}")
 print("\n".join(local))
 for b in bad:
     print(f"WRONG /{name}: " + b, file=sys.stderr)
@@ -175,7 +179,7 @@ bad = []
 header = page[page.index("<header>"):page.index("</header>")]
 footer = page[page.index("<footer>"):page.index("</footer>")]
 for where, text in (("header", header), ("footer", footer)):
-    for href, words in (("/forming", "What is forming this week"), ("/contact", "Contact")):
+    for href, words in (("/forming", "What is forming"), ("/contact", "Contact")):
         if f'<a href="{href}">{words}</a>' not in text:
             bad.append(f"the {where} has no link \"{words}\" to {href}")
 for b in bad:
