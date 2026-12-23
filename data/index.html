@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data: The Librarian</title>
+<meta name="description" content="The 27 public datasets The Librarian reads to answer oil and gas market questions, by subject, with the rhythm of each and the first year it holds.">
+<link rel="canonical" href="https://thelibrarian.energy/data">
+<meta name="theme-color" content="#f3ecdc">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Librarian">
+<meta property="og:title" content="Data: The Librarian">
+<meta property="og:description" content="The 27 public datasets The Librarian reads, by subject.">
+<meta property="og:url" content="https://thelibrarian.energy/data">
+<meta property="og:image" content="https://thelibrarian.energy/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Librarian: answers oil and gas market questions, and shows where every number came from.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Data: The Librarian">
+<meta name="twitter:description" content="The 27 public datasets The Librarian reads, by subject.">
+<meta name="twitter:image" content="https://thelibrarian.energy/og.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script defer data-domain="thelibrarian.energy" src="https://analytics.lostinkalymnos.com/js/script.js"></script>
+<style>
+:root {
+  /* Layout idea: a catalogue record. One column, field names in a margin rail, entries ruled off; the one card carries the address. */
+  color-scheme: light;
+  --paper: #f3ecdc; --card: #fdfaf2; --ink: #1b1813; --ink2: #3f392f; --ink3: #655d4e;
+  --rule: #d3c8ab; --accent: #8c2a1a; --blue: #1f4e79;
+  --serif: Charter, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  --col: 780px;  /* the site's measure, the same as on the sibling pages */
+  --rail: 172px; /* the margin column that holds the field names */
+  --gap: 28px;   /* from the rail to the text */
+  --pad: 26px;   /* the card's side padding, and how far it steps out into the gutter when there is room */
+  --out: clamp(0px, (100vw - var(--col)) / 2 - 28px, var(--pad));
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.6;
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 0 16px 28px;
+}
+a { color: var(--blue); text-underline-offset: 0.14em; }
+a:hover { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
+.top, .head, main, footer { width: 100%; max-width: var(--col); }
+
+/* The top bar: the same as on the sibling page. */
+.top { display: flex; align-items: center; gap: 12px; padding: 18px 0 0; }
+.top img { border-radius: 9px; box-shadow: 0 2px 6px rgba(40, 25, 60, 0.25); }
+.top a { font-size: 15px; letter-spacing: 0.22em; color: var(--ink); text-decoration: none; }
+.top a:hover { color: var(--accent); }
+.top span { margin-left: auto; font-size: 15px; }
+.top span a { letter-spacing: 0; color: var(--blue); text-decoration: underline; }
+
+/* The heading: the site's own title, short red rule and italic line. */
+.head { padding: 40px 0 0; }
+h1 { font-size: clamp(34px, 7vw, 52px); font-weight: 400; line-height: 1.1; letter-spacing: -0.005em; text-wrap: balance; }
+.rule { width: 64px; height: 2px; background: var(--accent); margin: 18px 0 16px; }
+.tag { font-style: italic; color: var(--ink2); font-size: 20px; line-height: 1.5; max-width: 34em; text-wrap: balance; }
+
+/* One entry of the record: its field name in the rail, its text beside it, both on the first line's baseline. */
+main { display: flex; flex-direction: column; padding-top: 34px; }
+.entry { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; }
+.label {
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.5; letter-spacing: 0.1em; text-transform: uppercase;
+  font-weight: 400; color: var(--ink3); text-wrap: balance;
+}
+.text { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.text p { max-width: 31em; text-wrap: pretty; }
+
+/* The one card: the address. It steps out by its own padding, so its text keeps the column's left edge. */
+.card {
+  margin: 0 calc(-1 * var(--out)); padding: 28px calc(var(--pad) - 1px) 26px; /* less the 1px border */
+  background: var(--card); border: 1px solid var(--rule); border-top: 4px solid var(--accent); border-radius: 3px;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 6px rgba(60, 45, 20, 0.10);
+}
+.card .label { color: var(--accent); }
+.card .text { gap: 20px; }
+.text .address { max-width: none; font-size: clamp(22px, 7vw, 36px); line-height: 1.2; letter-spacing: -0.005em; padding-bottom: 0.2em; }
+/* The address is underlined in the accent, in one unbroken line below the descenders. */
+.mail {
+  color: var(--ink); overflow-wrap: anywhere;
+  text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; text-decoration-skip-ink: none;
+}
+.mail:focus-visible { outline-offset: 6px; }
+
+/* The rest of the record: quieter, ruled off entry by entry, closed with a rule. */
+.record { display: flex; flex-direction: column; margin-top: 10px; border-bottom: 1px solid var(--rule); }
+.record .entry { padding: 22px 0; border-top: 1px solid var(--rule); }
+.record .entry:first-child { border-top: 0; }
+.record .text { font-size: 17px; color: var(--ink2); }
+.doors { list-style: none; flex-direction: row; flex-wrap: wrap; gap: 6px 30px; }
+.doors a::after {
+  content: "\2192"; content: "\2192" / ""; display: inline-block; margin-left: 0.4em;
+  font-family: var(--mono); font-size: 0.85em;
+}
+
+footer { margin-top: auto; padding-top: 44px; font-size: 15px; color: var(--ink2); text-align: center; }
+
+/* Between the full width and the stacked layout the card cannot step out: the entries step in with it instead. */
+@media (min-width: 720px) {
+  .record .entry { padding-left: calc(var(--pad) - var(--out)); padding-right: calc(var(--pad) - var(--out)); }
+}
+/* Narrow: one column, each field name above its text. */
+@media (max-width: 719.98px) {
+  .head { padding-top: 32px; }
+  main { padding-top: 28px; }
+  .entry { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .card { padding: 20px 20px 20px; }
+  .card.entry { row-gap: 10px; }
+  .card .text { gap: 16px; }
+  .record .entry { padding: 18px 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .tag { font-size: 19px; }
+  .card { padding: 18px 16px 18px; }
+  .record .text { font-size: 16.5px; }
+}
+@media (max-width: 420px) { .top span { display: none; } }
+
+/* The data page: each group is an entry of the record; its datasets are a list, each ruled off with a dotted line,
+   with its rhythm and first year in the small monospace at the right. */
+.card .text p { max-width: 33em; }
+.sets { list-style: none; gap: 0; }
+.set { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; align-items: baseline; padding: 9px 0; border-top: 1px dotted var(--rule); }
+.set:first-child { border-top: 0; padding-top: 0; }
+.set:last-child { padding-bottom: 0; }
+.set .what { display: flex; flex-direction: column; min-width: 0; }
+.set b { font-weight: 400; color: var(--ink); font-size: 18px; }
+.set .what span { font-size: 16px; line-height: 1.45; color: var(--ink2); }
+.set .when { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .set { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .set b { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Site">
+  <img src="/icon-224.png" width="40" height="40" alt="">
+  <a href="/">THE LIBRARIAN</a>
+  <span><a href="/">Ask a question</a></span>
+</nav>
+
+<header class="head">
+  <h1>Data</h1>
+  <div class="rule"></div>
+  <p class="tag">What The Librarian reads before it answers.</p>
+</header>
+
+<main>
+<section class="entry card" aria-labelledby="f-short">
+  <h2 class="label" id="f-short">In short</h2>
+  <div class="text">
+    <p>27 public datasets, listed below by subject, each with the rhythm of its series and the first year it holds.</p>
+    <p>It has no news, no route freight rates and no physical differentials, and it does not forecast.</p>
+  </div>
+</section>
+
+<div class="record">
+<section class="entry" aria-labelledby="g1">
+  <h2 class="label" id="g1">Oil: prices, stocks, flows</h2>
+  <ul class="text sets">
+      <li class="set" data-set="PET"><span class="what"><b>EIA petroleum</b><span>US and world spot prices, stocks, production, refinery runs, imports, product supplied</span></span><span class="when">daily to annual &middot; from 1859</span></li>
+      <li class="set" data-set="PET_IMPORTS"><span class="what"><b>EIA crude imports</b><span>US crude imports by origin country, refinery and grade</span></span><span class="when">monthly and annual &middot; from 2009</span></li>
+      <li class="set" data-set="INTL"><span class="what"><b>EIA international</b><span>Production, consumption and reserves by country</span></span><span class="when">monthly to annual &middot; from 1949</span></li>
+      <li class="set" data-set="TOTAL"><span class="what"><b>EIA Monthly Energy Review</b><span>US energy production, consumption, trade, stocks, prices and emissions across all fuels</span></span><span class="when">monthly and annual &middot; from 1949</span></li>
+      <li class="set" data-set="JODI"><span class="what"><b>JODI</b><span>Oil by country: production, refinery intake, demand, stocks</span></span><span class="when">monthly &middot; from 2002</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g2">
+  <h2 class="label" id="g2">The agencies' monthly reports</h2>
+  <ul class="text sets">
+      <li class="set" data-set="OPEC"><span class="what"><b>OPEC Monthly Oil Market Report</b><span>Its tables of supply, demand and stocks</span></span><span class="when">monthly to annual &middot; from 2023</span></li>
+      <li class="set" data-set="IEA"><span class="what"><b>IEA Oil Market Report</b><span>Balances by country</span></span><span class="when">monthly to annual &middot; from 2022</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g3">
+  <h2 class="label" id="g3">Futures</h2>
+  <ul class="text sets">
+      <li class="set" data-set="ICE"><span class="what"><b>Brent futures</b><span>Months 1 to 12 and dated contracts (NYMEX BZ)</span></span><span class="when">daily &middot; from 2007</span></li>
+      <li class="set" data-set="NYMEX"><span class="what"><b>WTI, gasoline and heating oil futures</b><span>Months 1 to 12 and dated contracts; Dubai crude, front month</span></span><span class="when">daily &middot; from 2000</span></li>
+      <li class="set" data-set="GME"><span class="what"><b>Oman crude futures</b><span>The daily Marker Price, months 1 to 12 and dated contracts (GME)</span></span><span class="when">daily &middot; from 2026</span></li>
+      <li class="set" data-set="ICE_GASOIL"><span class="what"><b>ICE low sulphur gasoil</b><span>Front month, dollars per tonne</span></span><span class="when">daily &middot; from 2015</span></li>
+      <li class="set" data-set="GAS"><span class="what"><b>Gas futures</b><span>TTF and other front months; LNG shipping shares</span></span><span class="when">daily &middot; from 1980</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g4">
+  <h2 class="label" id="g4">Positioning</h2>
+  <ul class="text sets">
+      <li class="set" data-set="CFTC"><span class="what"><b>CFTC commitments of traders</b><span>WTI, natural gas, gasoline and heating oil</span></span><span class="when">weekly &middot; from 2006</span></li>
+      <li class="set" data-set="ICE_COT"><span class="what"><b>ICE commitments of traders</b><span>Brent, gasoil and Dubai</span></span><span class="when">weekly &middot; from 2011</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g5">
+  <h2 class="label" id="g5">Gas and power</h2>
+  <ul class="text sets">
+      <li class="set" data-set="NG"><span class="what"><b>EIA natural gas</b><span>Henry Hub, storage, production, consumption, prices by state</span></span><span class="when">daily to annual &middot; from 1900</span></li>
+      <li class="set" data-set="AGSI"><span class="what"><b>European gas storage</b><span>By country and for the EU: how full, energy held, injection, withdrawal (GIE AGSI+)</span></span><span class="when">daily &middot; from 2011</span></li>
+      <li class="set" data-set="NUC_STATUS"><span class="what"><b>EIA nuclear outages</b><span>US capacity out of service: the total, by plant and by reactor</span></span><span class="when">daily &middot; from 2007</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g6">
+  <h2 class="label" id="g6">Drilling, shipping, weather</h2>
+  <ul class="text sets">
+      <li class="set" data-set="BAKER_HUGHES"><span class="what"><b>Baker Hughes rig counts</b><span>The US, its basins, and Canada</span></span><span class="when">weekly to annual &middot; from 2024</span></li>
+      <li class="set" data-set="PORTWATCH"><span class="what"><b>IMF PortWatch</b><span>Tanker and vessel transits at chokepoints (Hormuz, Suez, Bab el-Mandeb); port calls</span></span><span class="when">daily &middot; from 2019</span></li>
+      <li class="set" data-set="SHIP"><span class="what"><b>Shipping proxies</b><span>Breakwave tanker and dry bulk freight funds; tanker shares</span></span><span class="when">daily &middot; from 1997</span></li>
+      <li class="set" data-set="WEATHER"><span class="what"><b>NOAA degree days</b><span>US heating and cooling degree days by state, region and fuel</span></span><span class="when">weekly &middot; from 1997</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g7">
+  <h2 class="label" id="g7">Fuel prices in Europe</h2>
+  <ul class="text sets">
+      <li class="set" data-set="EU_OIL_BULLETIN"><span class="what"><b>EC Weekly Oil Bulletin</b><span>Consumer fuel prices by country, with and without tax</span></span><span class="when">weekly and annual &middot; from 1992</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g8">
+  <h2 class="label" id="g8">Markets and money</h2>
+  <ul class="text sets">
+      <li class="set" data-set="MACRO"><span class="what"><b>Market indicators</b><span>S&amp;P 500, VIX, dollar index, US 10-year yield</span></span><span class="when">daily &middot; from 1927</span></li>
+      <li class="set" data-set="FRED"><span class="what"><b>FRED</b><span>Daily energy prices and macro series</span></span><span class="when">daily to monthly &middot; from 1968</span></li>
+      <li class="set" data-set="OILEQ"><span class="what"><b>Oil company shares</b><span>Share prices of oil companies</span></span><span class="when">daily &middot; from 1962</span></li>
+      <li class="set" data-set="ECB"><span class="what"><b>ECB</b><span>Euro exchange rates</span></span><span class="when">daily and monthly &middot; from 1999</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="g9">
+  <h2 class="label" id="g9">Surveys</h2>
+  <ul class="text sets">
+      <li class="set" data-set="DALLASFED"><span class="what"><b>Dallas Fed Energy Survey</b><span>Indexes of activity and outlook; the firms' year-end WTI and Henry Hub forecasts; breakeven prices by basin</span></span><span class="when">quarterly and annual &middot; from 2016</span></li>
+  </ul>
+</section>
+
+<section class="entry" aria-labelledby="f-when">
+  <h2 class="label" id="f-when">As listed</h2>
+  <div class="text">
+    <p>The list as it stood on 23 December 2026. The first year is the earliest year a dataset holds; a single series in it may start later.</p>
+  </div>
+</section>
+
+<section class="entry" aria-labelledby="f-site">
+  <h2 class="label" id="f-site">Elsewhere on this site</h2>
+  <ul class="text doors">
+    <li><a href="/">Ask The Librarian a question</a></li>
+    <li><a href="/forming">What is forming</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+</section>
+</div>
+</main>
+
+<footer>
+  An <a href="https://energyscope.io" target="_blank" rel="noopener">EnergyScope</a> service.
+</footer>
+
+</body>
+</html>
