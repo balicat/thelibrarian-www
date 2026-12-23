@@ -139,28 +139,34 @@ curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -qi "co
 # script is the site's visit counter; and everything a page asks the site for is there.
 grep -q "What is forming this week" forming/index.html || { echo "WRONG forming/index.html is not the page"; fail=1; }
 grep -q 'href="mailto:contact@energyscope.io"' contact/index.html || { echo "WRONG contact/index.html has no address to write to"; fail=1; }
-# The data page is a list of datasets, each once, each with its rhythm and its first year: a row that lost its
-# name or its year, or a dataset listed twice, is a page that says something else than it was made to say.
+# The data page is a list of datasets, each once, each with one or more short lines at its right that end in a
+# year: "daily from 1980", "front month from 2007", "shares, the oldest from 1962". A row that lost its name or a
+# year, a dataset listed twice, or a stated number that is not the number of rows, is a page that says something
+# else than it was made to say. (Whether a year is the right one is the page script's work, from the data store.)
 python3 - <<'PY' || fail=1
 import re, sys
 page = open("data/index.html", encoding="utf-8").read()
 rows = re.findall(r'<li class="set" data-set="([A-Z_]+)"><span class="what"><b>([^<]+)</b><span>([^<]+)</span></span>'
-                  r'<span class="when">((?:daily|weekly|monthly|quarterly|annual)(?: (?:and|to) (?:weekly|monthly|quarterly|annual))?) &middot; from (\d{4})</span></li>', page)
+                  r'<span class="when">((?:<span>[^<]+</span>)+)</span></li>', page)
+made = page.count('class="set"')
 bad = []
-if len(rows) != page.count('class="set"') or len(rows) < 20:
-    bad.append(f"{page.count('class=\"set\"')} rows, {len(rows)} of them whole")
+if len(rows) != made or len(rows) < 20:
+    bad.append("%d rows, %d of them whole" % (made, len(rows)))
 names = [r[0] for r in rows]
 if len(set(names)) != len(names):
     bad.append("a dataset stands twice")
 said = re.search(r"<p>(\d+) public datasets, listed below", page)
-if not said or int(said[1]) != len(rows):
-    bad.append(f"the page says {said[1] if said else 'no number of'} datasets and lists {len(rows)}")
-if any(not 1850 <= int(r[4]) <= 2100 for r in rows):
-    bad.append("a first year that is no year")
+if not said or int(said.group(1)) != len(rows):
+    bad.append("the page says %s datasets and lists %d" % (said.group(1) if said else "no number of", len(rows)))
+for key, _, _, when in rows:
+    for part in re.findall(r"<span>([^<]+)</span>", when):
+        year = re.fullmatch(r"[A-Za-z0-9 ,&;-]+? from (\d{4})(?: and (\d{4}))?", part)
+        if not year or not all(1850 <= int(y) <= 2100 for y in year.groups() if y):
+            bad.append("%s: %r does not end in a year" % (key, part))
 for b in bad:
     print("WRONG /data: " + b)
 if not bad:
-    print(f"ok    /data lists {len(rows)} datasets, each once, each with its rhythm and first year")
+    print("ok    /data lists %d datasets, each once, each start with its year" % len(rows))
 sys.exit(1 if bad else 0)
 PY
 for page in forming contact data; do

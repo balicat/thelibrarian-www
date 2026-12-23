@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Data: The Librarian</title>
-<meta name="description" content="The 27 public datasets The Librarian reads to answer oil and gas market questions, by subject, with the rhythm of each and the first year it holds.">
+<meta name="description" content="The 27 public datasets The Librarian reads to answer oil and gas market questions, by subject, with how often the figures of each come and the first year held.">
 <link rel="canonical" href="https://thelibrarian.energy/data">
 <meta name="theme-color" content="#f3ecdc">
 <meta property="og:type" content="website">
@@ -134,11 +134,16 @@ footer { margin-top: auto; padding-top: 44px; font-size: 15px; color: var(--ink2
 .set .what { display: flex; flex-direction: column; min-width: 0; }
 .set b { font-weight: 400; color: var(--ink); font-size: 18px; }
 .set .what span { font-size: 16px; line-height: 1.45; color: var(--ink2); }
-.set .when { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) {
-  .set { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
-  .set b { font-size: 17px; }
+.set .when {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: 4px;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.45; letter-spacing: 0.02em; color: var(--ink3); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
+@media (max-width: 719.98px) {
+  .set { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .set .when { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding-top: 0; white-space: normal; }
+  .set .when span { white-space: nowrap; }
+}
+@media (max-width: 560px) { .set b { font-size: 17px; } }
 </style>
 </head>
 <body>
@@ -159,7 +164,7 @@ footer { margin-top: auto; padding-top: 44px; font-size: 15px; color: var(--ink2
 <section class="entry card" aria-labelledby="f-short">
   <h2 class="label" id="f-short">In short</h2>
   <div class="text">
-    <p>27 public datasets, listed below by subject, each with the rhythm of its series and the first year it holds.</p>
+    <p>27 public datasets, listed below by subject. Beside each: how often its figures come, and the first year held.</p>
     <p>It has no news, no route freight rates and no physical differentials, and it does not forecast.</p>
   </div>
 </section>
@@ -168,88 +173,88 @@ footer { margin-top: auto; padding-top: 44px; font-size: 15px; color: var(--ink2
 <section class="entry" aria-labelledby="g1">
   <h2 class="label" id="g1">Oil: prices, stocks, flows</h2>
   <ul class="text sets">
-      <li class="set" data-set="PET"><span class="what"><b>EIA petroleum</b><span>US and world spot prices, stocks, production, refinery runs, imports, product supplied</span></span><span class="when">daily to annual &middot; from 1859</span></li>
-      <li class="set" data-set="PET_IMPORTS"><span class="what"><b>EIA crude imports</b><span>US crude imports by origin country, refinery and grade</span></span><span class="when">monthly and annual &middot; from 2009</span></li>
-      <li class="set" data-set="INTL"><span class="what"><b>EIA international</b><span>Production, consumption and reserves by country</span></span><span class="when">monthly to annual &middot; from 1949</span></li>
-      <li class="set" data-set="TOTAL"><span class="what"><b>EIA Monthly Energy Review</b><span>US energy production, consumption, trade, stocks, prices and emissions across all fuels</span></span><span class="when">monthly and annual &middot; from 1949</span></li>
-      <li class="set" data-set="JODI"><span class="what"><b>JODI</b><span>Oil by country: production, refinery intake, demand, stocks</span></span><span class="when">monthly &middot; from 2002</span></li>
+      <li class="set" data-set="PET"><span class="what"><b>EIA petroleum</b><span>US and world spot prices, stocks, production, refinery runs, imports, product supplied</span></span><span class="when"><span>daily from 1980</span><span>weekly from 1980</span><span>monthly from 1920</span><span>annual from 1859</span></span></li>
+      <li class="set" data-set="PET_IMPORTS"><span class="what"><b>EIA crude imports</b><span>US crude imports by origin country, refinery and grade</span></span><span class="when"><span>monthly from 2009</span><span>annual from 2009</span></span></li>
+      <li class="set" data-set="INTL"><span class="what"><b>EIA international</b><span>Production, consumption and reserves by country</span></span><span class="when"><span>monthly from 1973</span><span>quarterly from 1973</span><span>annual from 1949</span></span></li>
+      <li class="set" data-set="TOTAL"><span class="what"><b>EIA Monthly Energy Review</b><span>US energy production, consumption, trade, stocks, prices and emissions across all fuels</span></span><span class="when"><span>monthly from 1973</span><span>annual from 1949</span></span></li>
+      <li class="set" data-set="JODI"><span class="what"><b>JODI</b><span>Oil by country: production, refinery intake, demand, stocks</span></span><span class="when"><span>monthly from 2002</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g2">
   <h2 class="label" id="g2">The agencies' monthly reports</h2>
   <ul class="text sets">
-      <li class="set" data-set="OPEC"><span class="what"><b>OPEC Monthly Oil Market Report</b><span>Its tables of supply, demand and stocks</span></span><span class="when">monthly to annual &middot; from 2023</span></li>
-      <li class="set" data-set="IEA"><span class="what"><b>IEA Oil Market Report</b><span>Balances by country</span></span><span class="when">monthly to annual &middot; from 2022</span></li>
+      <li class="set" data-set="OPEC"><span class="what"><b>OPEC Monthly Oil Market Report</b><span>Its tables of supply, demand and stocks</span></span><span class="when"><span>monthly from 2026</span><span>quarterly from 2024</span><span>annual from 2023</span></span></li>
+      <li class="set" data-set="IEA"><span class="what"><b>IEA Oil Market Report</b><span>Balances by country</span></span><span class="when"><span>monthly from 2025</span><span>quarterly from 2024</span><span>annual from 2022</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g3">
   <h2 class="label" id="g3">Futures</h2>
   <ul class="text sets">
-      <li class="set" data-set="ICE"><span class="what"><b>Brent futures</b><span>Months 1 to 12 and dated contracts (NYMEX BZ)</span></span><span class="when">daily &middot; from 2007</span></li>
-      <li class="set" data-set="NYMEX"><span class="what"><b>WTI, gasoline and heating oil futures</b><span>Months 1 to 12 and dated contracts; Dubai crude, front month</span></span><span class="when">daily &middot; from 2000</span></li>
-      <li class="set" data-set="GME"><span class="what"><b>Oman crude futures</b><span>The daily Marker Price, months 1 to 12 and dated contracts (GME)</span></span><span class="when">daily &middot; from 2026</span></li>
-      <li class="set" data-set="ICE_GASOIL"><span class="what"><b>ICE low sulphur gasoil</b><span>Front month, dollars per tonne</span></span><span class="when">daily &middot; from 2015</span></li>
-      <li class="set" data-set="GAS"><span class="what"><b>Gas futures</b><span>TTF and other front months; LNG shipping shares</span></span><span class="when">daily &middot; from 1980</span></li>
+      <li class="set" data-set="ICE"><span class="what"><b>Brent futures</b><span>The front month, months 2 to 12 and dated contracts (NYMEX BZ)</span></span><span class="when"><span>front month from 2007</span><span>months 2 to 12 from 2025 and 2026</span><span>dated contracts from 2018 and 2019</span></span></li>
+      <li class="set" data-set="NYMEX"><span class="what"><b>WTI, gasoline and heating oil futures</b><span>A continuous front month, months 1 to 12 and dated contracts of each; Dubai crude, front month</span></span><span class="when"><span>continuous front month from 2000</span><span>months 1 to 12 from 2025 and 2026</span><span>dated contracts, the oldest from 2017</span><span>Dubai front month from 2012</span></span></li>
+      <li class="set" data-set="GME"><span class="what"><b>Oman crude futures</b><span>The daily Marker Price, months 1 to 12 and dated contracts (GME)</span></span><span class="when"><span>daily from 2026</span></span></li>
+      <li class="set" data-set="ICE_GASOIL"><span class="what"><b>ICE low sulphur gasoil</b><span>Front month, dollars per tonne</span></span><span class="when"><span>daily from 2015</span></span></li>
+      <li class="set" data-set="GAS"><span class="what"><b>TTF gas futures and gas shares</b><span>The TTF front month; shares of US gas producers, LNG exporters and LNG shipping companies</span></span><span class="when"><span>TTF front month from 2017</span><span>shares, the oldest from 1980</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g4">
   <h2 class="label" id="g4">Positioning</h2>
   <ul class="text sets">
-      <li class="set" data-set="CFTC"><span class="what"><b>CFTC commitments of traders</b><span>WTI, natural gas, gasoline and heating oil</span></span><span class="when">weekly &middot; from 2006</span></li>
-      <li class="set" data-set="ICE_COT"><span class="what"><b>ICE commitments of traders</b><span>Brent, gasoil and Dubai</span></span><span class="when">weekly &middot; from 2011</span></li>
+      <li class="set" data-set="CFTC"><span class="what"><b>CFTC commitments of traders</b><span>WTI, natural gas, gasoline and heating oil</span></span><span class="when"><span>weekly from 2006</span></span></li>
+      <li class="set" data-set="ICE_COT"><span class="what"><b>ICE commitments of traders</b><span>Brent, gasoil and Dubai</span></span><span class="when"><span>weekly from 2011</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g5">
   <h2 class="label" id="g5">Gas and power</h2>
   <ul class="text sets">
-      <li class="set" data-set="NG"><span class="what"><b>EIA natural gas</b><span>Henry Hub, storage, production, consumption, prices by state</span></span><span class="when">daily to annual &middot; from 1900</span></li>
-      <li class="set" data-set="AGSI"><span class="what"><b>European gas storage</b><span>By country and for the EU: how full, energy held, injection, withdrawal (GIE AGSI+)</span></span><span class="when">daily &middot; from 2011</span></li>
-      <li class="set" data-set="NUC_STATUS"><span class="what"><b>EIA nuclear outages</b><span>US capacity out of service: the total, by plant and by reactor</span></span><span class="when">daily &middot; from 2007</span></li>
+      <li class="set" data-set="NG"><span class="what"><b>EIA natural gas</b><span>Henry Hub, storage, production, consumption, prices by state</span></span><span class="when"><span>daily from 1993</span><span>weekly from 1993</span><span>monthly from 1973</span><span>annual from 1900</span></span></li>
+      <li class="set" data-set="AGSI"><span class="what"><b>European gas storage</b><span>By country and for the EU: how full, energy held, injection, withdrawal (GIE AGSI+)</span></span><span class="when"><span>daily from 2011</span></span></li>
+      <li class="set" data-set="NUC_STATUS"><span class="what"><b>EIA nuclear outages</b><span>US capacity out of service: the total, by plant and by reactor</span></span><span class="when"><span>daily from 2007</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g6">
   <h2 class="label" id="g6">Drilling, shipping, weather</h2>
   <ul class="text sets">
-      <li class="set" data-set="BAKER_HUGHES"><span class="what"><b>Baker Hughes rig counts</b><span>The US, its basins, and Canada</span></span><span class="when">weekly to annual &middot; from 2024</span></li>
-      <li class="set" data-set="PORTWATCH"><span class="what"><b>IMF PortWatch</b><span>Tanker and vessel transits at chokepoints (Hormuz, Suez, Bab el-Mandeb); port calls</span></span><span class="when">daily &middot; from 2019</span></li>
-      <li class="set" data-set="SHIP"><span class="what"><b>Shipping proxies</b><span>Breakwave tanker and dry bulk freight funds; tanker shares</span></span><span class="when">daily &middot; from 1997</span></li>
-      <li class="set" data-set="WEATHER"><span class="what"><b>NOAA degree days</b><span>US heating and cooling degree days by state, region and fuel</span></span><span class="when">weekly &middot; from 1997</span></li>
+      <li class="set" data-set="BAKER_HUGHES"><span class="what"><b>Baker Hughes rig counts</b><span>The US, its basins, and Canada</span></span><span class="when"><span>weekly from 2024</span><span>monthly from 2025</span><span>annual from 2025</span></span></li>
+      <li class="set" data-set="PORTWATCH"><span class="what"><b>IMF PortWatch</b><span>Tanker and vessel transits at chokepoints (Hormuz, Suez, Bab el-Mandeb); port calls</span></span><span class="when"><span>daily from 2019</span></span></li>
+      <li class="set" data-set="SHIP"><span class="what"><b>Shipping proxies</b><span>The Breakwave tanker and dry bulk freight funds; shares of tanker companies</span></span><span class="when"><span>freight funds from 2018 and 2023</span><span>tanker shares, the oldest from 1997</span></span></li>
+      <li class="set" data-set="WEATHER"><span class="what"><b>NOAA degree days</b><span>US heating and cooling degree days by state, region and fuel</span></span><span class="when"><span>weekly from 1997</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g7">
   <h2 class="label" id="g7">Fuel prices in Europe</h2>
   <ul class="text sets">
-      <li class="set" data-set="EU_OIL_BULLETIN"><span class="what"><b>EC Weekly Oil Bulletin</b><span>Consumer fuel prices by country, with and without tax</span></span><span class="when">weekly and annual &middot; from 1992</span></li>
+      <li class="set" data-set="EU_OIL_BULLETIN"><span class="what"><b>EC Weekly Oil Bulletin</b><span>Consumer fuel prices by country, with and without tax, each week; fuel consumption by country, each year</span></span><span class="when"><span>weekly from 2005</span><span>annual from 1992</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g8">
   <h2 class="label" id="g8">Markets and money</h2>
   <ul class="text sets">
-      <li class="set" data-set="MACRO"><span class="what"><b>Market indicators</b><span>S&amp;P 500, VIX, dollar index, US 10-year yield</span></span><span class="when">daily &middot; from 1927</span></li>
-      <li class="set" data-set="FRED"><span class="what"><b>FRED</b><span>Daily energy prices and macro series</span></span><span class="when">daily to monthly &middot; from 1968</span></li>
-      <li class="set" data-set="OILEQ"><span class="what"><b>Oil company shares</b><span>Share prices of oil companies</span></span><span class="when">daily &middot; from 1962</span></li>
-      <li class="set" data-set="ECB"><span class="what"><b>ECB</b><span>Euro exchange rates</span></span><span class="when">daily and monthly &middot; from 1999</span></li>
+      <li class="set" data-set="MACRO"><span class="what"><b>Market indicators</b><span>S&amp;P 500, VIX, dollar index and US Treasury yields; front-month futures of WTI, Henry Hub gas, gasoline, heating oil, gold, silver and copper</span></span><span class="when"><span>indexes and yields, the oldest from 1927</span><span>front-month futures from 2000</span></span></li>
+      <li class="set" data-set="FRED"><span class="what"><b>FRED</b><span>Spot prices of Brent, WTI, Henry Hub gas and heating oil; US retail gasoline and diesel; interest rates, the dollar and other macro series</span></span><span class="when"><span>daily from 1990</span><span>weekly from 1990</span><span>monthly from 1968</span></span></li>
+      <li class="set" data-set="OILEQ"><span class="what"><b>Oil company shares</b><span>Shares of oil majors, producers and US refiners</span></span><span class="when"><span>shares, the oldest from 1962</span></span></li>
+      <li class="set" data-set="ECB"><span class="what"><b>ECB</b><span>Euro exchange rates</span></span><span class="when"><span>daily from 1999</span><span>monthly from 1999</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="g9">
   <h2 class="label" id="g9">Surveys</h2>
   <ul class="text sets">
-      <li class="set" data-set="DALLASFED"><span class="what"><b>Dallas Fed Energy Survey</b><span>Indexes of activity and outlook; the firms' year-end WTI and Henry Hub forecasts; breakeven prices by basin</span></span><span class="when">quarterly and annual &middot; from 2016</span></li>
+      <li class="set" data-set="DALLASFED"><span class="what"><b>Dallas Fed Energy Survey</b><span>Indexes of activity and outlook; the firms' year-end WTI and Henry Hub forecasts; breakeven prices by basin</span></span><span class="when"><span>quarterly from 2016</span><span>annual from 2016</span></span></li>
   </ul>
 </section>
 
 <section class="entry" aria-labelledby="f-when">
   <h2 class="label" id="f-when">As listed</h2>
   <div class="text">
-    <p>The list as it stood on 23 December 2026. The first year is the earliest year a dataset holds; a single series in it may start later.</p>
+    <p>The list as it stood on 23 December 2026. A year is the first year held for that kind of series; one series of the kind may start later.</p>
   </div>
 </section>
 
