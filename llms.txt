@@ -20,15 +20,22 @@ them are held to the tables by rules, not proved. A program has no reason to rea
   `checked` (true when the recomputation matched), `trail` (the tool calls), `id`, `seconds`, `usd`. If `degraded`
   is true, no summary passed the checks and only the numbers are returned.
 - `POST https://thelibrarian.energy/api/ask/stream`: the same as server-sent events, one `tool` event as each tool
-  starts, then `answer`.
+  starts, then `answer`. Before them, while the question waits its turn: `queue` events, `{"ahead": 3}`, when its
+  place changes and every few seconds, ending with `{"ahead": 0}`.
+- One question is answered at a time; the others wait their turn in the order they came. When more than eight are
+  ahead a new question is turned away at once: HTTP 429 with `"busy": true` and `"ahead"`. Ask again in a minute;
+  it is not counted against the limits below. A question whose asker closes the connection while it waits is not
+  answered.
 - `POST https://thelibrarian.energy/api/feedback` with JSON `{"id": "...", "verdict": "useful" | "wrong", "note": "..."}`.
 - `GET https://thelibrarian.energy/api/stats`: answers given, how many failed the re-check, median seconds.
 - Limits: 30 questions an hour and 100 a day from one address; 300 a day in all. These per-address
   counts are kept in memory and start again when the service is released. In front of them, 30 requests a minute
   per address with a burst of 5; over that the answer is HTTP 429 with a JSON body. A 429 is a limit, not an outage:
   wait a minute and try again.
-- Kept on the server: every question, its answer and its check result; and any feedback note. Not kept with them:
-  your address.
+- Kept on the server: every question, its answer and its check result; the drafts the check sent back before that
+  answer; a trace of the run (the model's turns, the tool calls, the data read); a mark that is the same for the
+  questions of one conversation (made from the session id, never the id itself); and any feedback note. Not kept
+  with them: your address.
 - MCP: a server that wraps this API is in the repository, `librarian_mcp.py`.
 
 ## How it works, and how it was tested

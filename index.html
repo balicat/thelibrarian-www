@@ -764,13 +764,20 @@
     card.appendChild(el("div", "label", "Question"));
     card.appendChild(el("div", "q", q));
     card.appendChild(el("div", "label", "Answer"));
-    card.appendChild(el("div", "working", "The Librarian is reading"));
+    var working = el("div", "working", "The Librarian is reading");
+    card.appendChild(working);
     var steps = { label: el("div", "label", "How it got there"), list: el("ol", "steps") };
     card.appendChild(steps.label); card.appendChild(steps.list);
     thread.insertBefore(card, thread.firstChild);
     var done = false;
     function on(name, data) {
       if (name === "tool") steps.list.appendChild(describe(data));
+      // The Librarian answers one question at a time. While this one waits its turn the service says how many
+      // are ahead, every few seconds (which also keeps the connection open), and 0 when its turn has come.
+      else if (name === "queue") {
+        var n = Number(data.ahead) || 0;
+        working.textContent = n > 1 ? n + " questions are ahead of yours" : n === 1 ? "1 question is ahead of yours" : "The Librarian is reading";
+      }
       else if (name === "answer") { done = true; render(card, steps, data); if (data.checked === false) track("Check failed", {}); }
       else if (name === "error") { done = true; fail(card, steps, data.error || "The Librarian could not answer that just now."); }
     }
