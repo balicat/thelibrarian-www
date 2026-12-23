@@ -34,6 +34,11 @@ expect www.thelibrarian.energy / 301 "https://thelibrarian.energy/"
 expect www.thelibrarian.energy /x 301 "https://thelibrarian.energy/x"
 expect 10.0.0.9 / 200 ""
 expect thelibrarian.energy /llms.txt 200 ""
+# The page "What is forming this week": at /forming with no redirect, and at /forming/.
+expect thelibrarian.energy /forming 200 ""
+expect thelibrarian.energy /forming/ 200 ""
+expect www.thelibrarian.energy /forming 301 "https://thelibrarian.energy/forming"
+expect thelibrarian.energy /forming/nothing-here 404 ""
 # Over the flood limit the answer is a 429 with a JSON body, not nginx's HTML 503.
 codes=""; for _ in $(seq 1 14); do codes="$codes $(curl -s -o /tmp/limited.$$ -w "%{http_code}" -X POST -H "Host: thelibrarian.energy" -H "X-Forwarded-For: 203.0.113.9" -H "Content-Type: application/json" -d '{"id":"x","verdict":"wrong"}' "http://127.0.0.1:$PORT/api/feedback")"; done
 if echo "$codes" | grep -q 429 && grep -q '"error"' /tmp/limited.$$; then echo "ok    flood limit answers 429 with JSON"; else echo "WRONG flood limit:$codes"; fail=1; fi
@@ -41,4 +46,33 @@ if echo "$codes" | grep -q 503; then echo "WRONG flood limit still answers 503";
 rm -f /tmp/limited.$$
 curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -q "THE LIBRARIAN" || { echo "WRONG the page body is not the page"; fail=1; }
 curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -qi "content-security-policy" || { echo "WRONG no security headers on the page"; fail=1; }
+# /forming: the same bytes at both addresses, as a page, with the headers; and everything it asks the site for is there.
+for p in /forming /forming/; do
+  curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT$p" | cmp -s - forming/index.html || { echo "WRONG $p is not forming/index.html"; fail=1; }
+  h=$(curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT$p")
+  echo "$h" | grep -qi "^content-type: text/html" || { echo "WRONG $p is not served as a page"; fail=1; }
+  echo "$h" | grep -qi "content-security-policy" || { echo "WRONG no security headers on $p"; fail=1; }
+  echo "$h" | grep -qi "^cache-control: no-cache" || { echo "WRONG $p may be kept by a browser after a new edition"; fail=1; }
+done
+grep -q "What is forming this week" forming/index.html || { echo "WRONG forming/index.html is not the page"; fail=1; }
+python3 - <<'PY' || fail=1
+import re, sys
+page = open("forming/index.html", encoding="utf-8").read()
+bad = []
+if "<script>" in page or len(re.findall(r"<script\b", page)) != 1 or 'src="https://analytics.lostinkalymnos.com/js/script.js"' not in page:
+    bad.append("the only script may be the site's visit counter")
+local = sorted(set(re.findall(r'(?:href|src)="(/[^"]*)"', page)))
+relative = sorted(set(u for u in re.findall(r'(?:href|src)="([^"]*)"', page) if not u.startswith(("/", "https://", "#"))))
+if relative:
+    bad.append(f"addresses that are not absolute, and would point elsewhere at /forming and at /forming/: {relative}")
+print("\n".join(local))
+for b in bad:
+    print("WRONG /forming: " + b, file=sys.stderr)
+sys.exit(1 if bad else 0)
+PY
+for u in $(python3 -c "
+import re
+print(' '.join(sorted(set(re.findall(r'(?:href|src)=\"(/[^\"]*)\"', open('forming/index.html', encoding='utf-8').read())))))"); do
+  expect thelibrarian.energy "$u" 200 ""
+done
 exit $fail
