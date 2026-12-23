@@ -39,6 +39,11 @@ expect thelibrarian.energy /forming 200 ""
 expect thelibrarian.energy /forming/ 200 ""
 expect www.thelibrarian.energy /forming 301 "https://thelibrarian.energy/forming"
 expect thelibrarian.energy /forming/nothing-here 404 ""
+# The contact page: the same four answers.
+expect thelibrarian.energy /contact 200 ""
+expect thelibrarian.energy /contact/ 200 ""
+expect www.thelibrarian.energy /contact 301 "https://thelibrarian.energy/contact"
+expect thelibrarian.energy /contact/nothing-here 404 ""
 # Over the flood limit the answer is a 429 with a JSON body, not nginx's HTML 503.
 codes=""; for _ in $(seq 1 14); do codes="$codes $(curl -s -o /tmp/limited.$$ -w "%{http_code}" -X POST -H "Host: thelibrarian.energy" -H "X-Forwarded-For: 203.0.113.9" -H "Content-Type: application/json" -d '{"id":"x","verdict":"wrong"}' "http://127.0.0.1:$PORT/api/feedback")"; done
 if echo "$codes" | grep -q 429 && grep -q '"error"' /tmp/limited.$$; then echo "ok    flood limit answers 429 with JSON"; else echo "WRONG flood limit:$codes"; fail=1; fi
@@ -125,33 +130,63 @@ if not bad:
 sys.exit(1 if bad else 0)
 PY
 curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -qi "content-security-policy" || { echo "WRONG no security headers on the page"; fail=1; }
-# /forming: the same bytes at both addresses, as a page, with the headers; and everything it asks the site for is there.
-for p in /forming /forming/; do
-  curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT$p" | cmp -s - forming/index.html || { echo "WRONG $p is not forming/index.html"; fail=1; }
-  h=$(curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT$p")
-  echo "$h" | grep -qi "^content-type: text/html" || { echo "WRONG $p is not served as a page"; fail=1; }
-  echo "$h" | grep -qi "content-security-policy" || { echo "WRONG no security headers on $p"; fail=1; }
-  echo "$h" | grep -qi "^cache-control: no-cache" || { echo "WRONG $p may be kept by a browser after a new edition"; fail=1; }
-done
+# The static pages (/forming, /contact): the same bytes at both addresses, as a page, with the headers; the only
+# script is the site's visit counter; and everything a page asks the site for is there.
 grep -q "What is forming this week" forming/index.html || { echo "WRONG forming/index.html is not the page"; fail=1; }
-python3 - <<'PY' || fail=1
-import re, sys
-page = open("forming/index.html", encoding="utf-8").read()
+grep -q 'href="mailto:contact@energyscope.io"' contact/index.html || { echo "WRONG contact/index.html has no address to write to"; fail=1; }
+for page in forming contact; do
+  for p in /$page /$page/; do
+    curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT$p" | cmp -s - $page/index.html || { echo "WRONG $p is not $page/index.html"; fail=1; }
+    h=$(curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT$p")
+    echo "$h" | grep -qi "^content-type: text/html" || { echo "WRONG $p is not served as a page"; fail=1; }
+    echo "$h" | grep -qi "content-security-policy" || { echo "WRONG no security headers on $p"; fail=1; }
+    echo "$h" | grep -qi "^cache-control: no-cache" || { echo "WRONG $p may be kept by a browser after it changes"; fail=1; }
+  done
+  PAGE=$page python3 - <<'PY' || fail=1
+import os, re, sys
+name = os.environ["PAGE"]
+page = open(name + "/index.html", encoding="utf-8").read()
 bad = []
 if "<script>" in page or len(re.findall(r"<script\b", page)) != 1 or 'src="https://analytics.lostinkalymnos.com/js/script.js"' not in page:
     bad.append("the only script may be the site's visit counter")
 local = sorted(set(re.findall(r'(?:href|src)="(/[^"]*)"', page)))
-relative = sorted(set(u for u in re.findall(r'(?:href|src)="([^"]*)"', page) if not u.startswith(("/", "https://", "#"))))
+relative = sorted(set(u for u in re.findall(r'(?:href|src)="([^"]*)"', page) if not u.startswith(("/", "https://", "#", "mailto:"))))
 if relative:
-    bad.append(f"addresses that are not absolute, and would point elsewhere at /forming and at /forming/: {relative}")
+    bad.append(f"addresses that are not absolute, and would point elsewhere at /{name} and at /{name}/: {relative}")
+if 'href="/"' not in page:
+    bad.append("no link back to the main page")
 print("\n".join(local))
 for b in bad:
-    print("WRONG /forming: " + b, file=sys.stderr)
+    print(f"WRONG /{name}: " + b, file=sys.stderr)
+sys.exit(1 if bad else 0)
+PY
+  for u in $(PAGE=$page python3 -c "
+import os, re
+print(' '.join(sorted(set(re.findall(r'(?:href|src)=\"(/[^\"]*)\"', open(os.environ['PAGE'] + '/index.html', encoding='utf-8').read())))))"); do
+    expect thelibrarian.energy "$u" 200 ""
+  done
+done
+# The main page links to both pages, from its header and from its footer, and every address of this site that it
+# links to or loads is there. (A link to a page that does not exist was nothing any check here would have seen.)
+python3 - <<'PY' || fail=1
+import re, sys
+page = open("index.html", encoding="utf-8").read()
+bad = []
+header = page[page.index("<header>"):page.index("</header>")]
+footer = page[page.index("<footer>"):page.index("</footer>")]
+for where, text in (("header", header), ("footer", footer)):
+    for href, words in (("/forming", "What is forming this week"), ("/contact", "Contact")):
+        if f'<a href="{href}">{words}</a>' not in text:
+            bad.append(f"the {where} has no link \"{words}\" to {href}")
+for b in bad:
+    print("WRONG the main page: " + b)
+if not bad:
+    print("ok    the main page links to /forming and /contact from its header and its footer")
 sys.exit(1 if bad else 0)
 PY
 for u in $(python3 -c "
 import re
-print(' '.join(sorted(set(re.findall(r'(?:href|src)=\"(/[^\"]*)\"', open('forming/index.html', encoding='utf-8').read())))))"); do
+print(' '.join(sorted(set(re.findall(r'(?:href|src)=\"(/[^\"]*)\"', open('index.html', encoding='utf-8').read())))))"); do
   expect thelibrarian.energy "$u" 200 ""
 done
 exit $fail
