@@ -609,7 +609,10 @@
       tr.appendChild(el("td", "n", f.latest_period));
       var ch = el("td", "n");
       if (f.base_period) {
-        ch.appendChild(el("span", f.change_abs >= 0 ? "up" : "down", signed(f.change_abs) + " (" + signed(f.change_pct) + "%)"));
+        // A change from a base of zero has no percent, and the service sends null for it: the change alone then.
+        // (Number(null) is 0, so this line wrote "+3 (0%)" for a rise from 0 to 3, and "(NaN%)" for a missing field.)
+        var pct = (f.change_pct === null || f.change_pct === undefined || !isFinite(Number(f.change_pct))) ? "" : " (" + signed(f.change_pct) + "%)";
+        ch.appendChild(el("span", f.change_abs >= 0 ? "up" : "down", signed(f.change_abs) + pct));
         ch.appendChild(el("span", "nm", "since " + f.base_period));
       } else { ch.textContent = "—"; }
       tr.appendChild(ch);
