@@ -76,6 +76,8 @@
   #examples summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   #examples .gt { font-size: 20px; flex: 1; min-width: 0; }
   #examples .gc { font-family: var(--mono); font-size: 13px; color: var(--ink3); text-align: right; font-variant-numeric: tabular-nums; }
+  /* the one line of text a group may open with: Topical says what it is and what date it is of */
+  #examples .gabout { margin: 0; padding: 0 0 10px 26px; max-width: 70ch; font-size: 14.5px; color: var(--ink3); }
   #examples .pills { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 16px 26px; }
   #examples button {
     font: inherit; font-size: 15.5px; color: var(--ink); background: transparent; cursor: pointer; text-align: left;
@@ -231,7 +233,7 @@
   @media (max-width: 560px) {
     body { font-size: 17px; } .card { padding: 18px 16px 16px; } form { flex-direction: column; }
     #examples summary { flex-wrap: wrap; } #examples .gc { flex-basis: 100%; text-align: left; padding-left: 26px; }
-    #examples .pills, #examples ul.later { padding-left: 0; }
+    #examples .pills, #examples ul.later, #examples .gabout { padding-left: 0; }
     #examples ul.later li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     #examples .st { justify-self: start; padding: 2px 8px; }
     button.ask { padding: 11px 0; } .a { font-size: 18.5px; }
@@ -261,7 +263,29 @@
   <div id="thread" aria-live="polite"></div>
   <div class="ghead"><span class="glabel">Questions to try</span><button type="button" class="gall" id="gall" hidden>Open all groups</button></div>
   <div id="examples">
-    <details class="grp" id="general" open><summary><span class="gt">General</span><span class="gc">24 to ask</span></summary>
+    <details class="grp" id="topical" open><summary><span class="gt">Topical</span><span class="gc">11 to ask &middot; 4 working on</span></summary>
+      <p class="gabout">What oil commentary wrote about most in the four weeks to 26 December 2026: attacks on ships while oil keeps flowing; escalation that does not lift the price; a forecast glut the stocks do not show; tight barrels with funds short; crude recovering while diesel stays tight; spot crude above the futures; the gas price falling with storage low; imports up with refinery runs flat in China. Each question is also under its subject below.</p>
+      <div class="pills">
+        <button type="button">Is tanker traffic through Hormuz normal?</button>
+        <button type="button">Has traffic through Bab el-Mandeb recovered to where it was before 2024?</button>
+        <button type="button">Is tanker freight unusually high, and when was it last this high?</button>
+        <button type="button">Is this week's oil price move about supply or about demand?</button>
+        <button type="button">Are US crude stocks tight, or just normal for the time of year?</button>
+        <button type="button">What is the strongest evidence that the crude market is tightening, and what points the other way?</button>
+        <button type="button">Are funds betting against oil?</button>
+        <button type="button">Is the Brent futures curve in backwardation or contango?</button>
+        <button type="button">Is crude building while gasoline and distillate sit at seasonal lows?</button>
+        <button type="button">Is diesel tight in the US right now?</button>
+        <button type="button">Has TTF followed storage down?</button>
+      </div>
+      <ul class="later">
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Is the market forecast to be in surplus next year by OPEC's, the IEA's and the EIA's figures?</span><span class="ln">Not tried yet. The EIA's outlook is not read yet, and the free IEA edition is months behind.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Are total US commercial stocks of crude and products above last year and the five-year average?</span><span class="ln">Not tried yet.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Have Dated Brent and Brent futures moved apart this month?</span><span class="ln">Not tried yet.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Are China's crude imports and stocks rising?</span><span class="ln">Not tried yet. The country figures arrive two months late, and their names are codes a search does not find yet.</span></span></li>
+      </ul>
+    </details>
+    <details class="grp" id="general"><summary><span class="gt">General</span><span class="gc">24 to ask</span></summary>
       <div class="pills">
         <button type="button">Are US distillate stocks low for this time of year?</button>
         <button type="button">Is diesel tight in the US right now?</button>
@@ -289,7 +313,7 @@
         <button type="button">Would the US crude arbitrage open if freight fell 20%?</button>
       </div>
     </details>
-    <details class="grp" id="g1"><summary><span class="gt">Crude stocks and the balance</span><span class="gc">7 to ask &middot; 6 working on &middot; 1 needs data</span></summary>
+    <details class="grp" id="g1"><summary><span class="gt">Crude stocks and the balance</span><span class="gc">7 to ask &middot; 7 working on &middot; 1 needs data</span></summary>
       <div class="pills">
         <button type="button">How do US commercial crude stocks compare with the five-year average for this time of year?</button>
         <button type="button">Are US crude stocks tight, or just normal for the time of year?</button>
@@ -307,6 +331,7 @@
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">When crude stocks were low for the season before, did prices move more than usual, whichever way they went?</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">How much of the change in commercial stocks came from the strategic reserve?</span><span class="ln">It says the reserve released more than usual, but cannot yet give the barrels in a sentence.</span></span></li>
         <li><span class="st data">Needs data</span><span class="lt"><span class="lq">Are US stocks tight while the rest of the OECD is comfortable?</span><span class="ln">Monthly stocks for the whole OECD. The agency series is paid; the free one covers crude only.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Are total US commercial stocks of crude and products above last year and the five-year average?</span><span class="ln">Not tried yet.</span></span></li>
       </ul>
     </details>
     <details class="grp" id="g2"><summary><span class="gt">Cushing</span><span class="gc">4 to ask &middot; 3 working on</span></summary>
@@ -322,7 +347,7 @@
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">How does the Cushing level compare with the WTI prompt spread?</span><span class="ln">It shows the two side by side, with no measure of how they move together.</span></span></li>
       </ul>
     </details>
-    <details class="grp" id="g3"><summary><span class="gt">The curve and carry</span><span class="gc">5 to ask &middot; 5 working on</span></summary>
+    <details class="grp" id="g3"><summary><span class="gt">The curve and carry</span><span class="gc">5 to ask &middot; 6 working on</span></summary>
       <div class="pills">
         <button type="button">Is the Brent futures curve in backwardation or contango?</button>
         <button type="button">Does it pay to store crude oil right now?</button>
@@ -336,6 +361,7 @@
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Is the Oman curve telling a different story from Brent?</span><span class="ln">The exchange settles the later Oman months as Brent plus one number, so today this can only answer: the same shape.</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Is the oil price high once you allow for inflation?</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Is the oil price in an explosive run?</span><span class="ln">It answers, but took 78 seconds.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Have Dated Brent and Brent futures moved apart this month?</span><span class="ln">Not tried yet.</span></span></li>
       </ul>
     </details>
     <details class="grp" id="g4"><summary><span class="gt">Brent-WTI and East of Suez</span><span class="gc">4 to ask &middot; 2 working on &middot; 1 needs data</span></summary>
@@ -389,7 +415,7 @@
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Have European pump prices followed crude yet?</span></span></li>
       </ul>
     </details>
-    <details class="grp" id="g7"><summary><span class="gt">Freight and physical flows</span><span class="gc">5 to ask &middot; 5 working on &middot; 1 needs data</span></summary>
+    <details class="grp" id="g7"><summary><span class="gt">Freight and physical flows</span><span class="gc">5 to ask &middot; 6 working on &middot; 1 needs data</span></summary>
       <div class="pills">
         <button type="button">Is tanker freight unusually high, and when was it last this high?</button>
         <button type="button">Is the arbitrage to ship US crude to Europe open right now?</button>
@@ -404,6 +430,7 @@
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Are oil imports into Europe falling without freight getting cheaper?</span><span class="ln">Monthly crude imports by country are in the data. The signal behind this still reads a yearly table.</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Is freight weak enough to signal a demand slowdown?</span></span></li>
         <li><span class="st data">Needs data</span><span class="lt"><span class="lq">Is freight high because voyages are longer or because more cargo is moving?</span><span class="ln">Voyage lengths and cargo volumes by route.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Are China's crude imports and stocks rising?</span><span class="ln">Not tried yet. The country figures arrive two months late, and their names are codes a search does not find yet.</span></span></li>
       </ul>
     </details>
     <details class="grp" id="g8"><summary><span class="gt">Positioning</span><span class="gc">7 to ask &middot; 4 working on</span></summary>
@@ -441,7 +468,7 @@
         <li><span class="st data">Needs data</span><span class="lt"><span class="lq">What did EU carbon allowances settle at yesterday?</span><span class="ln">A carbon allowance price.</span></span></li>
       </ul>
     </details>
-    <details class="grp" id="g10"><summary><span class="gt">OPEC and the agencies</span><span class="gc">8 working on</span></summary>
+    <details class="grp" id="g10"><summary><span class="gt">OPEC and the agencies</span><span class="gc">9 working on</span></summary>
       <ul class="later">
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Did OPEC change its demand forecast this month?</span><span class="ln">It does not find OPEC's revision table yet, and says a revision cannot be checked.</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Have OPEC's revisions been running in one direction?</span></span></li>
@@ -451,6 +478,7 @@
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Which members report more output than secondary sources see?</span><span class="ln">It names two members from the pairs it found; it does not yet compare every member.</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Has OPEC cut its demand forecast while prices were high before?</span></span></li>
         <li><span class="st towards">Working on</span><span class="lt"><span class="lq">What does the EIA's outlook assume for Brent next year?</span><span class="ln">The EIA's outlook is in the data; the Librarian does not read it yet.</span></span></li>
+        <li><span class="st towards">Working on</span><span class="lt"><span class="lq">Is the market forecast to be in surplus next year by OPEC's, the IEA's and the EIA's figures?</span><span class="ln">Not tried yet. The EIA's outlook is not read yet, and the free IEA edition is months behind.</span></span></li>
       </ul>
     </details>
     <details class="grp" id="g11"><summary><span class="gt">Weather</span><span class="gc">4 to ask &middot; 2 working on</span></summary>
@@ -1095,12 +1123,13 @@
 
   document.getElementById("ask").addEventListener("submit", function (e) { e.preventDefault(); ask(box.value.trim()); });
   // The questions to try, in groups. A click asks, as it always has, and brings the box and the answer back into
-  // view: a group can be a long way down the page. For the counts, "example" is a question of the first group (the
-  // ones the page has always shown) and "group" is one from a subject group; the question's text is never sent.
+  // view: a group can be a long way down the page. For the counts, "topical" is a question of the dated group at the
+  // top, "example" one of General (the ones the page has always shown) and "group" one from a subject group; the
+  // question's text is never sent.
   Array.prototype.forEach.call(document.querySelectorAll("#examples button"), function (b) {
     b.addEventListener("click", function () {
       box.value = b.textContent;
-      ask(b.textContent, b.closest("#general") ? "example" : "group");
+      ask(b.textContent, b.closest("#topical") ? "topical" : b.closest("#general") ? "example" : "group");
       window.scrollTo(0, 0);
     });
   });

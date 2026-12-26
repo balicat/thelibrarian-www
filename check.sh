@@ -58,6 +58,9 @@ curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -q "THE 
 # The questions to try, in groups (23 Dec 2026). Every button inside #examples asks its own text when clicked, so
 # the block may hold nothing but questions: the first group open and the others shut, every group with something
 # in it, every question short enough for the box, no id twice, and the one button that is not a question outside.
+# Since 26 Dec 2026 the first group is Topical, a DATED group above General: it alone opens with a line of text,
+# which names the date it is of, and it holds no question of its own: each of its buttons is also a button under a
+# subject, each of its rows also a row under a subject, as its line says.
 # The counts beside a group's title are counted again here; a row's label is the one of its class; no question is
 # both a button and a row that cannot be asked; a click still asks. (The words are read from the page as text: a
 # browser test, not this, shows that a click works.)
@@ -71,8 +74,30 @@ block = page[page.index('<div id="examples">'):page.index('<p class="limits">')]
 groups = re.findall(r'<details class="grp" id="([\w-]+)"( open)?>(.*?)</details>', block, re.S)
 if len(groups) < 2 or block.count("<details") != len(groups) or block.count("</details>") != len(groups):
     bad.append(f"the groups are not whole: {len(groups)} read, {block.count('<details')} opened, {block.count('</details>')} closed")
-if [g[0] for g in groups][:1] != ["general"] or [bool(g[1]) for g in groups] != [True] + [False] * (len(groups) - 1):
-    bad.append("the first group must be General and the only one open")
+if [g[0] for g in groups][:2] != ["topical", "general"] or [bool(g[1]) for g in groups] != [True] + [False] * (len(groups) - 1):
+    bad.append("the first group must be Topical and the only one open, and General the second")
+lines_of_text = {gid: re.findall(r'<p class="gabout">(.*?)</p>', inner, re.S) for gid, _, inner in groups}
+if [gid for gid, found in lines_of_text.items() if found] != ["topical"] or len(lines_of_text.get("topical", [])) != 1 \
+        or sum(len(re.findall(r"<p\b", inner)) for _, _, inner in groups) != 1:
+    bad.append("Topical, and no other group, opens with one line of text")
+else:
+    said = html.unescape(lines_of_text["topical"][0])
+    if not re.search(r" in the four weeks to \d{1,2} [A-Z][a-z]+ 20\d\d: ", said):
+        bad.append("Topical's line does not say what date it is of")
+    if not said.endswith("Each question is also under its subject below."):
+        bad.append("Topical's line no longer says that each question is also under its subject")
+subjects = [inner for gid, _, inner in groups if gid not in ("topical", "general")]
+also_asks = {html.unescape(q) for inner in subjects for q in re.findall(r'<button type="button">(.*?)</button>', inner, re.S)}
+also_rows = {html.unescape(q) for inner in subjects for q in re.findall(r'<span class="lq">([^<]+)</span>', inner)}
+for gid, _, inner in groups:
+    if gid != "topical":
+        continue
+    for q in (html.unescape(x) for x in re.findall(r'<button type="button">(.*?)</button>', inner, re.S)):
+        if q not in also_asks:
+            bad.append(f"a Topical question that asks is not a button under a subject: {q[:60]!r}")
+    for q in (html.unescape(x) for x in re.findall(r'<span class="lq">([^<]+)</span>', inner)):
+        if q not in also_rows:
+            bad.append(f"a Topical row is not a row under a subject: {q[:60]!r}")
 ids = re.findall(r'\bid="([^"]+)"', page)
 twice = sorted({i for i in ids if ids.count(i) > 1})
 if twice:
@@ -120,6 +145,8 @@ click = re.search(r'document\.querySelectorAll\("#examples button"\), function \
 click = re.sub(r"(?m)^\s*//.*$", "", click[1]) if click else ""
 if 'addEventListener("click"' not in click or not re.search(r"(?m)^\s*ask\(b\.textContent,", click):
     bad.append("a click on a question no longer asks it")
+if 'b.closest("#topical") ? "topical" : b.closest("#general") ? "example" : "group"' not in click:
+    bad.append("a click no longer tells the visit counter which kind of group it was in (topical, example, group)")
 if "window.scrollTo(0, 0);" not in click:
     bad.append("a click on a question no longer brings the box and the answer back into view")
 if "are kept on the server" not in page:
