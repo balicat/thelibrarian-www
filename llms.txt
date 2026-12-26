@@ -36,6 +36,8 @@ them are held to the tables by rules, not proved. A program has no reason to rea
   answer; a trace of the run (the model's turns, the tool calls, the data read); a mark that is the same for the
   questions of one conversation (made from the session id, never the id itself); and any feedback note. Not kept
   with them: your address.
+- Also kept: a vote given on the page with "I want this", beside a question it lists as not answerable yet: the
+  time and which row it was for. Not kept with it: your address.
 - MCP: a server that wraps this API is in the repository, `librarian_mcp.py`.
 
 ## How it works, and how it was tested

@@ -49,18 +49,26 @@ expect thelibrarian.energy /data 200 ""
 expect thelibrarian.energy /data/ 200 ""
 expect www.thelibrarian.energy /data 301 "https://thelibrarian.energy/data"
 expect thelibrarian.energy /data/nothing-here 404 ""
+# The door of the votes ("I want this") takes a POST and nothing else.
+expect thelibrarian.energy /api/want 403 ""
 # Over the flood limit the answer is a 429 with a JSON body, not nginx's HTML 503.
 codes=""; for _ in $(seq 1 14); do codes="$codes $(curl -s -o /tmp/limited.$$ -w "%{http_code}" -X POST -H "Host: thelibrarian.energy" -H "X-Forwarded-For: 203.0.113.9" -H "Content-Type: application/json" -d '{"id":"x","verdict":"wrong"}' "http://127.0.0.1:$PORT/api/feedback")"; done
 if echo "$codes" | grep -q 429 && grep -q '"error"' /tmp/limited.$$; then echo "ok    flood limit answers 429 with JSON"; else echo "WRONG flood limit:$codes"; fail=1; fi
 if echo "$codes" | grep -q 503; then echo "WRONG flood limit still answers 503"; fail=1; fi
 rm -f /tmp/limited.$$
-curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -q "THE LIBRARIAN" || { echo "WRONG the page body is not the page"; fail=1; }
+# Not `grep -q`: it stops reading at the first match, and under pipefail curl then fails on a page longer than the
+# pipe holds (seen 26 Dec 2026, when the page passed 96,000 bytes: "the page body is not the page" on a true page).
+curl -s -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep "THE LIBRARIAN" > /dev/null || { echo "WRONG the page body is not the page"; fail=1; }
 # The questions to try, in groups (23 Dec 2026). Every button inside #examples asks its own text when clicked, so
 # the block may hold nothing but questions: the first group open and the others shut, every group with something
 # in it, every question short enough for the box, no id twice, and the one button that is not a question outside.
 # Since 26 Dec 2026 the first group is Topical, a DATED group above General: it alone opens with a line of text,
 # which names the date it is of, and it holds no question of its own: each of its buttons is also a button under a
 # subject, each of its rows also a row under a subject, as its line says.
+# Since the votes (26 Dec 2026) a row that cannot be asked yet ends with one button "I want this", which is no
+# question: it carries the row's code, the first twelve characters of the SHA-256 of the row's question as a reader
+# sees it, and the script sends that code and nothing else to /api/want. The questions that ask are the buttons of a
+# group's pills, and only those ask.
 # The counts beside a group's title are counted again here; a row's label is the one of its class; no question is
 # both a button and a row that cannot be asked; a click still asks. (The words are read from the page as text: a
 # browser test, not this, shows that a click works.)
@@ -102,10 +110,35 @@ ids = re.findall(r'\bid="([^"]+)"', page)
 twice = sorted({i for i in ids if ids.count(i) > 1})
 if twice:
     bad.append(f"an id stands twice: {twice}")
+import hashlib
 buttons = re.findall(r"<button\b[^>]*>(.*?)</button>", block, re.S)
 plain = re.findall(r'<button type="button">(.*?)</button>', block, re.S)
-if len(buttons) != len(plain) or len(plain) < 24:
-    bad.append(f"a button in the block is not a plain question button ({len(buttons)} buttons, {len(plain)} plain)")
+votes = re.findall(r'<button type="button" class="want" data-row="([0-9a-f]{12})" aria-pressed="false">I want this</button>', block)
+if len(buttons) != len(plain) + len(votes) or len(plain) < 24:
+    bad.append(f"a button in the block is neither a plain question button nor a vote ({len(buttons)} buttons, {len(plain)} plain, {len(votes)} votes)")
+in_pills = sum(len(re.findall(r'<button type="button">', p)) for p in re.findall(r'<div class="pills">(.*?)</div>', block, re.S))
+if in_pills != len(plain):
+    bad.append(f"a question that asks stands outside a group's pills ({len(plain)} of them, {in_pills} in pills)")
+voted = re.findall(r'<li><span class="st (?:towards|data)">[^<]*</span><span class="lt"><span class="lq">([^<]+)</span>(?:<span class="ln">[^<]*</span>)?</span>'
+                   r'<button type="button" class="want" data-row="([0-9a-f]{12})" aria-pressed="false">I want this</button></li>', block)
+if len(voted) != block.count("<li>") or len(voted) != len(votes):
+    bad.append(f"a row that cannot be asked yet does not end with its one vote ({block.count('<li>')} rows, {len(voted)} with a vote, {len(votes)} votes)")
+for q, code in voted:
+    if hashlib.sha256(html.unescape(q).strip().encode("utf-8")).hexdigest()[:12] != code:
+        bad.append(f"a vote carries a code that is not its row's: {q[:50]!r}")
+want = re.search(r'var wants = document\.querySelectorAll\("#examples button\.want"\)(.*?)\n  var groups = ', page, re.S)
+want = re.sub(r"(?m)^\s*//.*$", "", want[1]) if want else ""
+script = re.sub(r"(?m)^\s*//.*$", "", "\n".join(re.findall(r"<script>(.*?)</script>", page, re.S)))
+if script.count("/api/want") != 1 or want.count("fetch(") != 1 or 'fetch("/api/want", { method: "POST"' not in want \
+        or 'body: JSON.stringify({ row: code, by: by || undefined })' not in want \
+        or 'var code = w.getAttribute("data-row");' not in want:
+    bad.append("a click on a vote must send the row's code, and nothing of the row's text, to /api/want")
+if re.search(r"JSON\.stringify\(\{[^}]*\b(?:question|text|q)\b[^}]*\}\)", want):
+    bad.append("the vote's body names a text")
+if 'body: JSON.stringify({ question: q, session: session, how: road, by: by || undefined })' not in page:
+    bad.append("a question no longer says how it came")
+if 'A click on "I want this" is kept as a vote for that question, with the time and without your address.' not in page:
+    bad.append("the page no longer says that a vote is kept")
 for q in plain:
     text = html.unescape(q)
     if not 0 < len(text) <= 300 or text != text.strip() or "<" in q:
@@ -141,7 +174,7 @@ if page.count('id="gall"') != 1 or 'id="gall"' in block:
     bad.append("the button that opens all groups must stand once, outside the questions")
 if not re.search(r'<button\b[^>]*\bid="gall"[^>]*\shidden>', page) or not re.search(r"(?m)^\s*all\.hidden = false;", page):
     bad.append("the button that opens all groups must be hidden until the script shows it")
-click = re.search(r'document\.querySelectorAll\("#examples button"\), function \(b\) \{(.*?)\n  \}\);', page, re.S)
+click = re.search(r'document\.querySelectorAll\("#examples \.pills button"\), function \(b\) \{(.*?)\n  \}\);', page, re.S)
 click = re.sub(r"(?m)^\s*//.*$", "", click[1]) if click else ""
 if 'addEventListener("click"' not in click or not re.search(r"(?m)^\s*ask\(b\.textContent,", click):
     bad.append("a click on a question no longer asks it")
@@ -151,14 +184,14 @@ if "window.scrollTo(0, 0);" not in click:
     bad.append("a click on a question no longer brings the box and the answer back into view")
 if "are kept on the server" not in page:
     bad.append("the page no longer says that questions are kept")
-if 'document.querySelectorAll("#examples button")' not in page:
-    bad.append("the script no longer asks from the buttons of the block")
+if 'document.querySelectorAll("#examples .pills button")' not in page or 'document.querySelectorAll("#examples button")' in page:
+    bad.append("the script must ask from the buttons of the groups' pills, and from no other button of the block")
 if page.index('id="thread"') > page.index('<div id="examples">'):
     bad.append("the answer must come above the questions: a group can be a long way down the page")
 for b in bad:
     print("WRONG the questions to try: " + b)
 if not bad:
-    print(f"ok    the questions to try: {len(groups)} groups, {len(plain)} questions that ask, {block.count('<li>')} rows that do not")
+    print(f"ok    the questions to try: {len(groups)} groups, {len(plain)} questions that ask, {block.count('<li>')} rows that do not, each with its vote")
 sys.exit(1 if bad else 0)
 PY
 curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -qi "content-security-policy" || { echo "WRONG no security headers on the page"; fail=1; }
@@ -166,6 +199,10 @@ curl -sI -H "Host: thelibrarian.energy" "http://127.0.0.1:$PORT/" | grep -qi "co
 # script is the site's visit counter; and everything a page asks the site for is there.
 grep -q "What is forming this week" forming/index.html || { echo "WRONG forming/index.html is not the page"; fail=1; }
 grep -q 'href="mailto:contact@energyscope.io"' contact/index.html || { echo "WRONG contact/index.html has no address to write to"; fail=1; }
+# What is kept of a vote is said where what is kept of a question is said: on the contact page and in llms.txt.
+grep -q 'A click on "I want this", beside a question The Librarian cannot answer yet, is kept as a vote for that question, with the time. Your internet address is not kept with it.' contact/index.html || { echo "WRONG the contact page does not say that a vote is kept"; fail=1; }
+grep -q 'Also kept: a vote given on the page with "I want this"' llms.txt || { echo "WRONG llms.txt does not say that a vote is kept"; fail=1; }
+grep -q 'proxy_pass http://10.100.0.2:8790/want;' nginx.conf || { echo "WRONG the door of the votes does not lead to the service"; fail=1; }
 # The data page is a list of datasets, each once, each with one or more short lines at its right that end in a
 # year: "daily from 1980", "front month from 2007", "shares, the oldest from 1962". A row that lost its name or a
 # year, a dataset listed twice, or a stated number that is not the number of rows, is a page that says something
