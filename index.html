@@ -1069,10 +1069,15 @@
   // One of us, checking the page, says so once by opening it as /?by=owner (or another of our names): the name is
   // kept in this browser and sent with each question and each vote, so that the counts of visitors can leave our own
   // checks out. The service keeps it only when it is one of the names it knows. /?by= forgets it.
+  // Once read, the name is taken out of the address bar: a link copied from there would mark everybody who opens it.
   var by = null;
   try {
-    var saidBy = new URLSearchParams(location.search).get("by");
-    if (saidBy !== null) { if (saidBy) localStorage.setItem("librarian.by", saidBy); else localStorage.removeItem("librarian.by"); }
+    var here = new URL(location.href), saidBy = here.searchParams.get("by");
+    if (saidBy !== null) {
+      if (saidBy) localStorage.setItem("librarian.by", saidBy); else localStorage.removeItem("librarian.by");
+      here.searchParams.delete("by");
+      history.replaceState(history.state, "", here.pathname + here.search + here.hash);
+    }
     by = localStorage.getItem("librarian.by") || null;
   } catch (e) { by = null; }
 

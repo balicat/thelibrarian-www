@@ -203,6 +203,61 @@ grep -q 'href="mailto:contact@energyscope.io"' contact/index.html || { echo "WRO
 grep -q 'A click on "I want this", beside a question The Librarian cannot answer yet, is kept as a vote for that question, with the time. Your internet address is not kept with it.' contact/index.html || { echo "WRONG the contact page does not say that a vote is kept"; fail=1; }
 grep -q 'Also kept: a vote given on the page with "I want this"' llms.txt || { echo "WRONG llms.txt does not say that a vote is kept"; fail=1; }
 grep -q 'proxy_pass http://10.100.0.2:8790/want;' nginx.conf || { echo "WRONG the door of the votes does not lead to the service"; fail=1; }
+# The pages say of a question and of a vote "your internet address is not kept with them". The service writes none;
+# nginx's own log would (the address, the time and the door of every request, in the container's output), and the
+# time is in the service's record too. So each door a visitor's question, note or vote comes through, and the answer
+# to a flood on them, writes no access line; and the votes have a flood zone of their own, so that quick votes cannot
+# use up the questions' allowance. (Read from the file as text: nginx starting above shows that it is a valid file.)
+python3 - <<'PY' || fail=1
+import re, sys
+conf = re.sub(r"(?m)^\s*#.*$", "", open("nginx.conf", encoding="utf-8").read())
+bad = []
+doors = dict(re.findall(r"(?ms)^    location (?:= )?(\S+) \{\n(.*?)^    \}", conf))
+carry = ["/api/ask", "/api/ask/stream", "/api/feedback", "/api/want"]
+posted = sorted(d for d, inner in doors.items() if "limit_except POST" in inner)
+if posted != sorted(carry):
+    bad.append(f"the doors that take a POST are {posted}: each one needs a look at what it logs, and a place in this rule")
+for d in carry + ["@limited"]:
+    if len(re.findall(r"(?m)^        access_log off;$", doors.get(d, ""))) != 1:
+        bad.append(f"the door {d} writes an access line, with the visitor's address and the time")
+if re.search(r"access_log\s+(?!off;)", conf):
+    bad.append("an access log is named in the file: say here which door it is for and what it writes")
+zones = dict(re.findall(r"(?m)^limit_req_zone \$visitor zone=(\w+):1m rate=(\d+r/m);$", conf))
+use = {d: re.findall(r"(?m)^        limit_req zone=(\w+) burst=\d+ nodelay;$", doors.get(d, "")) for d in carry}
+if sorted(zones) != ["ask", "want"] or use != {"/api/ask": ["ask"], "/api/ask/stream": ["ask"], "/api/feedback": ["ask"], "/api/want": ["want"]}:
+    bad.append(f"the flood zones are {sorted(zones)} and the doors use {use}: the votes need a zone of their own, the other three the zone ask")
+for b in bad:
+    print("WRONG what the proxy keeps: " + b)
+if not bad:
+    print("ok    what the proxy keeps: no access line on the four doors of a visitor's doings, and the votes in a flood zone of their own")
+sys.exit(1 if bad else 0)
+PY
+# ... and by the log of the container started above. The fourteen notes of the flood check came "from" 203.0.113.9:
+# that address is nowhere in the log, not in an access line and not in the error line of the flood limit, and no POST
+# to a door has an access line. A page asked for is in it with its address, which shows that the log is the one read.
+curl -s -o /dev/null -H "Host: thelibrarian.energy" -H "X-Forwarded-For: 203.0.113.77" "http://127.0.0.1:$PORT/"
+sleep 1
+logged=$(docker logs "$NAME" 2>&1)
+if grep -q '203\.0\.113\.77' <<< "$logged" && ! grep -q '203\.0\.113\.9' <<< "$logged" && ! grep -q '"POST /api/[a-z/]* HTTP/[0-9.]*" [0-9]' <<< "$logged"; then
+  echo "ok    the container's log: a page asked for is in it, a POST to a door and its address are not"
+else
+  echo "WRONG the container's log holds a POST to a door or its visitor's address (or holds no line for a page asked for)"; fail=1
+fi
+# One of us says so by opening the page as /?by=name. The page must take the name out of the address bar once it has
+# read it: a link copied from there would mark every visitor who opens it as one of us, in that browser, for good.
+python3 - <<'PY' || fail=1
+import re, sys
+page = open("index.html", encoding="utf-8").read()
+script = re.sub(r"(?m)^\s*//.*$", "", "\n".join(re.findall(r"<script>(.*?)</script>", page, re.S)))
+read = re.search(r'if \(saidBy !== null\) \{(.*?)\n    \}', script, re.S)
+inner = read[1] if read else ""
+ok = ('saidBy = here.searchParams.get("by")' in script and 'here.searchParams.delete("by");' in inner
+      and 'history.replaceState(history.state, "", here.pathname + here.search + here.hash);' in inner
+      and inner.index('here.searchParams.delete("by");') < inner.index("history.replaceState("))
+print("ok    the page takes ?by= out of the address bar once it has read it" if ok
+      else "WRONG the page leaves ?by= in the address bar: a copied link would mark every visitor who opens it")
+sys.exit(0 if ok else 1)
+PY
 # The data page is a list of datasets, each once, each with one or more short lines at its right that end in a
 # year: "daily from 1980", "front month from 2007", "shares, the oldest from 1962". A row that lost its name or a
 # year, a dataset listed twice, or a stated number that is not the number of rows, is a page that says something
