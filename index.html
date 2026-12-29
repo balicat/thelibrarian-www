@@ -145,6 +145,9 @@
   ol.steps li { padding: 1px 0; }
   ol.steps code { font-family: var(--mono); font-size: 14px; color: var(--blue); overflow-wrap: anywhere; }
   ul.caveats { margin-left: 20px; font-size: 16px; color: var(--ink2); }
+  /* Code's lines about the data, not about the answer: how current it is and when the next figures come */
+  .datanote { margin-top: 10px; font-size: 14px; color: var(--ink2); line-height: 1.4; }
+  .datanote p { margin: 2px 0; }
   details.excel { margin-top: 14px; }
   details.excel > summary { cursor: pointer; font-size: 16px; font-weight: 600; color: var(--ink); }
   /* A spreadsheet sign in front of the Excel line and the download link, so the block can be found. Our own
@@ -995,6 +998,19 @@
     return box;
   }
 
+  // Two of code's lines speak of the data, not of the answer's claims: how current it is and when the next figures
+  // come (the service writes them with these fixed openings: es_agent/prose.py CODE_CAVEATS, releases.py). They are
+  // shown in one small note under the caveats, not among them (David, 29 Dec 2026: "what can we do about making the
+  // answer more concise and readable?"). Every other caveat stays where it was, in the order the service gave.
+  var DATA_NOTES = ["Not current as of ", "Next scheduled release: "];
+  function splitCaveats(caveats) {
+    var notes = [], rest = [];
+    (caveats || []).forEach(function (c) {
+      (DATA_NOTES.some(function (p) { return String(c).indexOf(p) === 0; }) ? notes : rest).push(c);
+    });
+    return { notes: notes, rest: rest };
+  }
+
   // Three levels: the answer; the analysis (what is unusual, charts, caveats); the audit trail, folded.
   function render(card, steps, a) {
     var pending = card.querySelector(".working");
@@ -1034,11 +1050,17 @@
       });
       charts.forEach(function (c) { card.appendChild(chart(c)); });
     }
-    if ((a.caveats || []).length) {
+    var parts = splitCaveats(a.caveats);
+    if (parts.rest.length) {
       card.appendChild(el("div", "label", "Caveats"));
       var ul = el("ul", "caveats");
-      a.caveats.forEach(function (c) { ul.appendChild(el("li", "", c)); });
+      parts.rest.forEach(function (c) { ul.appendChild(el("li", "", c)); });
       card.appendChild(ul);
+    }
+    if (parts.notes.length) {
+      var note = el("div", "datanote");
+      parts.notes.forEach(function (c) { note.appendChild(el("p", "", c)); });
+      card.appendChild(note);
     }
     var xl = excelBlock(a);
     if (xl) card.appendChild(xl);
