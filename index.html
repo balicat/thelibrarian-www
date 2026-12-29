@@ -148,6 +148,9 @@
   /* Code's lines about the data, not about the answer: how current it is and when the next figures come */
   .datanote { margin-top: 10px; font-size: 14px; color: var(--ink2); line-height: 1.4; }
   .datanote p { margin: 2px 0; }
+  /* The scorecard's lines, each with its threshold and record, folded under the table of groups */
+  details.lines { margin: 8px 0 4px; }
+  details.lines > summary { cursor: pointer; font-size: 15px; color: var(--ink2); }
   details.excel { margin-top: 14px; }
   details.excel > summary { cursor: pointer; font-size: 16px; font-weight: 600; color: var(--ink); }
   /* A spreadsheet sign in front of the Excel line and the download link, so the block can be found. Our own
@@ -1036,7 +1039,8 @@
         : "\u26A0 A number, date or direction in this answer did not match the data on re-check. Treat it with care."));
     }
     var contexts = readings.filter(function (r) { return r.context; })
-      .map(function (r) { return { title: r.title.split(":")[0], text: r.context, table: r.table }; });
+      .map(function (r) { return { title: r.title.split(":")[0], text: r.context, table: r.table,
+                                   fold: String(r.key || "").indexOf("evidence:") === 0 && (r.table || []).length > 1 }; });
     spreads.forEach(function (s) { if (s.context) contexts.push({ title: "The spread", text: s.context }); });
     if (contexts.length || charts.length) {
       card.appendChild(el("div", "label", "Analysis"));
@@ -1046,7 +1050,17 @@
         var para = el("p", "ctx");
         para.appendChild(el("strong", "", c.title + ". "));
         para.appendChild(document.createTextNode(c.text));
-        card.appendChild(para);
+        // The scorecard's context gives every line with its threshold, signal and record: about 400 words under a
+        // table that already gives each group's verdict and why. It is folded there, closed (David, 29 Dec 2026:
+        // "fold the analysis paragraph too"). Every other reading's context is its analysis and stays open.
+        if (c.fold) {
+          var lines = el("details", "lines");
+          lines.appendChild(el("summary", "", "Each line of evidence, with its threshold and record"));
+          lines.appendChild(para);
+          card.appendChild(lines);
+        } else {
+          card.appendChild(para);
+        }
       });
       charts.forEach(function (c) { card.appendChild(chart(c)); });
     }
